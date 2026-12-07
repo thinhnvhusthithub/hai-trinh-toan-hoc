@@ -55,8 +55,9 @@ kbd { background: #fff2; border-radius: 4px; padding: 1px 5px; border: 1px solid
 .xpbar span { position: absolute; inset: 0; font-size: .72rem; display: grid; place-items: center; font-weight: 700; }
 
 /* ---------- World ---------- */
-.world-wrap { position: relative; flex: 1; display: flex; }
-#sea { width: 100%; height: calc(100vh - 56px); display: block; cursor: crosshair; touch-action: none; }
+#screen-world.active { height: 100vh; height: 100dvh; overflow: hidden; }
+.world-wrap { position: relative; flex: 1; min-height: 0; }
+#sea { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
 .dock { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); background: #0b2545ee;
   border: 2px solid var(--gold); border-radius: 16px; padding: 12px 18px; text-align: center; min-width: 280px; max-width: 92vw; }
 .dock h3 { margin: 0 0 4px; }
@@ -172,4 +173,9 @@ kbd { background: #fff2; border-radius: 4px; padding: 1px 5px; border: 1px solid
   .arena { min-height: 32vh; }
   .xpbar { width: 100px; }
   .hint { display: none; }
+  .hud { padding: 6px 8px; gap: 6px; }
+  .hud-left, .hud-right { gap: 5px; }
+  .pill { padding: 4px 8px; font-size: .8rem; }
+  .hud .btn.small { font-size: .78rem; padding: 6px 8px; }
+  .dock { bottom: 14px; padding: 10px 12px; min-width: 0; width: 92vw; }
 }

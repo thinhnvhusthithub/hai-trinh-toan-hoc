@@ -10,7 +10,7 @@
     stats: {}, ship: { x: 150, y: 640 }, sound: true, totalCorrect: 0, totalAnswered: 0,
   });
   let S = null;
-  const save = () => localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch { /* không lưu được */ } };
   const load = () => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } };
 
   // ---------- Âm thanh ----------
@@ -54,6 +54,7 @@
   function show(id) {
     document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
     $(id).classList.add('active');
+    $('#toast').classList.add('hidden');
     worldActive = id === '#screen-world';
     if (worldActive) resizeCanvas();
   }
@@ -80,6 +81,14 @@
   function openModal(html, onClose = null) { onModalClose = onClose; $('#modal-body').innerHTML = html; $('#modal').classList.remove('hidden'); }
   function closeModal() { $('#modal').classList.add('hidden'); const f = onModalClose; onModalClose = null; if (f) f(); }
   $('#modal-close').onclick = closeModal;
+  // Hộp thoại xác nhận trong trang (thay cho confirm())
+  function askConfirm(msg, onYes, onNo = null) {
+    openModal(`<div class="result"><h2>❓ Xác nhận</h2><p>${msg}</p>
+      <div class="row" style="justify-content:center"><button class="btn danger" id="cf-yes">Đồng ý</button>
+      <button class="btn ghost" id="cf-no">Hủy</button></div></div>`, onNo);
+    $('#cf-yes').onclick = () => { onModalClose = null; closeModal(); onYes(); };
+    $('#cf-no').onclick = closeModal;
+  }
   $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
 
   function openShop() {
@@ -123,7 +132,7 @@
       <p class="muted">💡 Chủ đề nào thấp, hãy mở 📘 Sổ tay để ôn lại rồi quay lại đánh quái!</p>
       <hr style="border-color:#fff2"/><button class="btn small danger" id="btn-reset">🗑️ Xóa dữ liệu & chơi lại từ đầu</button>`);
     $('#btn-reset').onclick = () => {
-      if (confirm('Xóa toàn bộ tiến trình?')) { localStorage.removeItem(SAVE_KEY); location.reload(); }
+      askConfirm('Xóa toàn bộ tiến trình?', () => { try { localStorage.removeItem(SAVE_KEY); } catch {} location.reload(); });
     };
   }
 
@@ -178,7 +187,7 @@
   function spawnChest() {
     for (let i = 0; i < 30; i++) {
       const c = { x: 80 + Math.random() * (WORLD.w - 160), y: 80 + Math.random() * (WORLD.h - 160), bob: Math.random() * 6 };
-      if (ISLANDS.every((is) => Math.hypot(is.x - c.x, is.y - c.y) > 130)) { chests.push(c); return; }
+      if (Math.hypot(ship.x - c.x, ship.y - c.y) > 250 && ISLANDS.every((is) => Math.hypot(is.x - c.x, is.y - c.y) > 130)) { chests.push(c); return; }
     }
   }
 
@@ -261,11 +270,6 @@
       ctx.font = '48px serif'; ctx.globalAlpha = unlocked ? 1 : 0.45; ctx.fillText(is.emoji, is.x, is.y - 6); ctx.globalAlpha = 1;
       if (!unlocked) { ctx.font = '30px serif'; ctx.fillText('🔒', is.x + 34, is.y - 38); }
       if (done) { ctx.font = '28px serif'; ctx.fillText('🚩', is.x + 36, is.y - 40); }
-      ctx.font = 'bold 17px "Segoe UI", sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#0b2545';
-      ctx.strokeText(is.name, is.x, is.y + 80); ctx.fillStyle = '#fff'; ctx.fillText(is.name, is.x, is.y + 80);
-      ctx.font = '13px "Segoe UI", sans-serif'; ctx.fillStyle = '#ffe9a8';
-      ctx.strokeText(`Lv ${is.lvl}+ · ${TOPICS[is.topic]?.name || 'Tổng ôn'}`, is.x, is.y + 98);
-      ctx.fillText(`Lv ${is.lvl}+ · ${TOPICS[is.topic]?.name || 'Tổng ôn'}`, is.x, is.y + 98);
     }
     // rương
     ctx.font = '30px serif';
@@ -278,6 +282,14 @@
     ctx.restore();
     ctx.font = 'bold 13px "Segoe UI", sans-serif'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
     ctx.strokeText(S.name, ship.x, ship.y - 34); ctx.fillText(S.name, ship.x, ship.y - 34);
+    // tên đảo vẽ sau cùng để luôn đọc được
+    for (const is of ISLANDS) {
+      const sub = `Lv ${is.lvl}+ · ${TOPICS[is.topic]?.name || 'Tổng ôn'}`;
+      ctx.font = 'bold 17px "Segoe UI", sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#0b2545';
+      ctx.strokeText(is.name, is.x, is.y + 80); ctx.fillStyle = '#fff'; ctx.fillText(is.name, is.x, is.y + 80);
+      ctx.font = '13px "Segoe UI", sans-serif'; ctx.fillStyle = '#ffe9a8';
+      ctx.strokeText(sub, is.x, is.y + 98); ctx.fillText(sub, is.x, is.y + 98);
+    }
   }
 
   let saveTick = 0;
@@ -555,9 +567,11 @@
   };
 
   $('#btn-flee').onclick = () => {
-    if (!battle) return;
-    if (!confirm('Bỏ chạy khỏi trận đấu? Bạn sẽ không nhận được phần thưởng.')) return;
-    clearInterval(timerInt); battle = null; save(); enterIsland(curIsland);
+    if (!battle || battle.locked) return;
+    clearInterval(timerInt); battle.locked = true;
+    askConfirm('Bỏ chạy khỏi trận đấu? Bạn sẽ không nhận được phần thưởng.',
+      () => { battle = null; save(); enterIsland(curIsland); },
+      () => { if (battle) nextQuestion(); });
   };
 
   function endBattle(win) {
@@ -622,8 +636,8 @@
   }
   $('#btn-new').onclick = () => {
     const name = $('#player-name').value.trim() || 'Hải Tặc Nhí';
-    if (existing && !confirm('Bắt đầu chơi mới sẽ xóa tiến trình cũ. Tiếp tục?')) return;
-    S = newSave(name); save(); startGame();
+    const go = () => { S = newSave(name); save(); startGame(); };
+    if (existing) askConfirm('Bắt đầu chơi mới sẽ xóa tiến trình cũ. Tiếp tục?', go); else go();
   };
   $('#btn-continue').onclick = () => {
     S = Object.assign(newSave(existing.name), existing);
