@@ -1,7 +1,7 @@
 # ⚓ Hải Trình Toán Học
 
 Game phiêu lưu hải tặc trên trình duyệt giúp học sinh **vừa học Toán lớp 6 vừa chơi**.
-Lái thuyền khám phá 9 hòn đảo, ăn **Trái Năng Lực**, hạ quái và boss. Vũ khí duy nhất của bạn là **kiến thức Toán**!
+Lái thuyền khám phá 10 hòn đảo, ăn **Trái Năng Lực**, hạ quái và boss. Vũ khí duy nhất của bạn là **kiến thức Toán**!
 
 ## 🎮 Chơi ngay
 - Online (GitHub Pages): https://thinhnvhusthithub.github.io/hai-trinh-toan-hoc/ (sau khi bật GitHub Pages)
@@ -18,9 +18,10 @@ Lái thuyền khám phá 9 hòn đảo, ăn **Trái Năng Lực**, hạ quái v�
 | 🌋 Đảo Núi Lửa | Phân số: rút gọn, so sánh, 4 phép tính, hỗn số |
 | 🌫️ Đảo Sương Mù | Số thập phân, làm tròn, tỉ số phần trăm |
 | ☁️ Thiên Đảo | Điểm, đường thẳng, đoạn thẳng, trung điểm, góc |
+| ⚓ Thương Cảng Dữ Liệu | Thống kê: bảng, biểu đồ tranh, biểu đồ cột; xác suất thực nghiệm |
 | 🏯 Pháo Đài Tối Thượng | Tổng ôn toàn bộ |
 
-Câu hỏi được **sinh ngẫu nhiên** nên không bao giờ lặp lại y hệt. Trả lời sai sẽ hiện **lời giải thích** chi tiết.
+Có **hơn 140 dạng câu hỏi** (tính toán, tìm x, toán có lời văn, bảng số liệu, câu hỏi lý thuyết) được **sinh ngẫu nhiên** nên không bao giờ lặp lại y hệt. Trả lời sai sẽ hiện **lời giải thích** chi tiết.
 
 ## ⚔️ Cách chơi
 - Lái thuyền: `W A S D` / phím mũi tên, hoặc chạm vào biển (điện thoại).

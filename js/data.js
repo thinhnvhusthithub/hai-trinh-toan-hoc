@@ -125,7 +125,22 @@ const ISLANDS = [
       <li>Đồng hồ: mỗi "giờ" ứng với 30°.</li></ul>`,
   },
   {
-    id: 8, name: 'Pháo Đài Tối Thượng', topic: 'mixed', emoji: '🏯', color: '#c77dff', x: 1640, y: 430, lvl: 24,
+    id: 8, name: 'Thương Cảng Dữ Liệu', topic: 'statistics', emoji: '⚓', color: '#4cc9f0', x: 1650, y: 470, lvl: 22,
+    enemies: [
+      { name: 'Thương Nhân Gian Xảo', emoji: '🧑‍💼', hp: 620, atk: 68 },
+      { name: 'Vẹt Thống Kê', emoji: '🦜', hp: 680, atk: 71 },
+      { name: 'Thủy Quái Xúc Xắc', emoji: '🎲', hp: 740, atk: 74 },
+    ],
+    boss: { name: 'Đô Đốc Xác Suất', emoji: '🦑', hp: 1650, atk: 85 },
+    theory: `<h4>Thống kê – Xác suất thực nghiệm</h4>
+      <ul><li><b>Số liệu</b> là dữ liệu dạng số (chiều cao, cân nặng…). Dữ liệu không phải số: tên, màu sắc…</li>
+      <li>Thu thập dữ liệu bằng quan sát, phỏng vấn, kiểm đếm. Cần loại bỏ dữ liệu <b>không hợp lí</b>.</li>
+      <li>Biểu diễn dữ liệu: bảng số liệu, biểu đồ tranh (mỗi biểu tượng ứng với một số lượng), biểu đồ cột, biểu đồ cột kép.</li>
+      <li>Tung đồng xu có 2 kết quả (S, N). Gieo xúc xắc có 6 kết quả (1 → 6 chấm).</li>
+      <li><b>Xác suất thực nghiệm</b> của sự kiện A = (số lần A xảy ra) : (tổng số lần thực hiện).</li></ul>`,
+  },
+  {
+    id: 9, name: 'Pháo Đài Tối Thượng', topic: 'mixed', emoji: '🏯', color: '#c77dff', x: 1840, y: 250, lvl: 25,
     enemies: [
       { name: 'Hộ Vệ Bóng Đêm', emoji: '🥷', hp: 700, atk: 75 },
       { name: 'Rồng Đá', emoji: '🐲', hp: 780, atk: 80 },

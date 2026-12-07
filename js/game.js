@@ -157,7 +157,7 @@
   //                    THẾ GIỚI BIỂN
   // =====================================================
   const canvas = $('#sea'), ctx = canvas.getContext('2d');
-  const WORLD = { w: 1800, h: 720 };
+  const WORLD = { w: 1980, h: 720 };
   let worldActive = false, cam = { x: 0, y: 0, scale: 1 }, keys = {}, target = null, nearIsland = null, t0 = 0;
   const ship = { x: 150, y: 600, vx: 0, vy: 0, face: 1 };
   let chests = [], chestTimer = 0;
@@ -641,6 +641,8 @@
   };
   $('#btn-continue').onclick = () => {
     S = Object.assign(newSave(existing.name), existing);
+    // bản lưu cũ có ít đảo hơn: chèn đảo mới trước Pháo Đài, giữ nguyên tiến trình
+    while (S.progress.length < ISLANDS.length) S.progress.splice(S.progress.length - 1, 0, { mobs: [false, false, false], boss: false });
     startGame();
   };
   $('#player-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') (existing ? $('#btn-continue') : $('#btn-new')).click(); });
