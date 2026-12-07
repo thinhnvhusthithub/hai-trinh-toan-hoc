@@ -80,6 +80,9 @@ kbd { background: #fff2; border-radius: 4px; padding: 1px 5px; border: 1px solid
 .enemy-card .done { position: absolute; top: 8px; right: 10px; }
 .enemy-card.boss { grid-column: 1 / -1; background: linear-gradient(135deg, #5a189a, #9d0208); }
 .enemy-card.boss .em { font-size: 4.5rem; }
+.enemy-card.elite { grid-column: 1 / -1; background: linear-gradient(135deg, #b8860b, #6a040f 70%); border-color: #ffd23f88; }
+.enemy-card.elite .em { font-size: 4rem; }
+.adv-theory { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(135deg, #ffd23f22, #6a040f33); border: 1px solid #ffd23f66; }
 .enemy-card.locked { filter: grayscale(.9) brightness(.6); cursor: not-allowed; }
 .enemy-card.locked:hover { transform: none; border-color: transparent; }
 

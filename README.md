@@ -23,6 +23,24 @@ Lái thuyền khám phá 10 hòn đảo, ăn **Trái Năng Lực**, hạ quái v
 
 Có **hơn 140 dạng câu hỏi** (tính toán, tìm x, toán có lời văn, bảng số liệu, câu hỏi lý thuyết) được **sinh ngẫu nhiên** nên không bao giờ lặp lại y hệt. Trả lời sai sẽ hiện **lời giải thích** chi tiết.
 
+## ⭐ Thử thách nâng cao (bồi dưỡng học sinh giỏi)
+Sau khi hạ Boss, mỗi đảo mở thêm một **Thử thách nâng cao** với các dạng toán bồi dưỡng Toán 6 (71 dạng, tự soạn theo các chuyên đề nâng cao quen thuộc).
+Mỗi câu có 50 giây, phần thưởng gấp 5 lần, và chiến thắng lần đầu được nhận **🏅 Huy hiệu Bồi dưỡng**.
+Phần **⭐ Nâng cao** trong Sổ tay của từng đảo tóm tắt phương pháp giải.
+
+| Đảo | Chuyên đề nâng cao |
+|---|---|
+| 🏝️ Số tự nhiên | Chữ số tận cùng của lũy thừa, đếm chữ số khi đánh số trang, tổng 1 + a + a² + … + aⁿ, so sánh lũy thừa, số chữ số 0 tận cùng của tích |
+| 🪸 Chia hết | Đếm số chia hết cho a hoặc b, số ước từ phân tích thừa số nguyên tố, số chính phương, bài toán số nguyên tố (chẵn lẻ, dư khi chia 3), dấu hiệu chia hết cho 4, 8, 11, 25 |
+| 🌴 ƯCLN – BCNN | Chia có dư / thiếu (BCNN ± r), chia thừa (ƯCLN của a − r₁, b − r₂), ƯCLN · BCNN = a · b, chứng minh nguyên tố cùng nhau |
+| 🧊 Số nguyên | Tổng đan dấu, tích bằng 0, giá trị tuyệt đối, đếm cặp (x; y) có x·y = n, tìm n để (n + k) ⋮ (n + 1) |
+| 🏜️ Hình học trực quan | Bài toán tổng – hiệu, tổng – tỉ về chu vi; đếm hình vuông, hình chữ nhật; lối đi trong vườn |
+| 🌋 Phân số | Tổng "triệt tiêu" 1/(k(k+1)), so sánh bằng phần bù và phân số trung gian, bài toán vòi nước, phân số của phần còn lại |
+| 🌫️ Thập phân & % | Tăng rồi giảm p%, giảm giá liên tiếp, nồng độ muối, lãi kép, trung bình cộng |
+| ☁️ Điểm – Đường – Góc | Đếm giao điểm, đường thẳng khi có điểm thẳng hàng, tam giác; trung điểm trên tia; góc kim đồng hồ lúc h giờ m phút |
+| ⚓ Thống kê & Xác suất | Dự đoán bằng xác suất thực nghiệm, gieo 2 xúc xắc, rút thẻ, so sánh xác suất |
+| 🏯 Pháo Đài | Trộn tất cả chuyên đề nâng cao |
+
 ## ⚔️ Cách chơi
 - Lái thuyền: `W A S D` / phím mũi tên, hoặc chạm vào biển (điện thoại).
 - Lên đảo: đến gần và nhấn `Enter`.

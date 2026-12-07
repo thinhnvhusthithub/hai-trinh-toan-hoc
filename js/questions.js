@@ -943,16 +943,444 @@ const TOPICS = {
   statistics: { name: 'Thống kê & Xác suất', gens: statistics },
 };
 
+// =====================================================================
+//   NÂNG CAO – các dạng toán bồi dưỡng học sinh giỏi lớp 6 (tự soạn)
+//   Dùng cho "⭐ Thử thách nâng cao" trên mỗi đảo (difficulty = 3)
+// =====================================================================
+const powMod = (a, n, m) => { let r = 1; a %= m; while (n > 0) { if (n & 1) r = (r * a) % m; a = (a * a) % m; n >>= 1; } return r; };
+const numDivisors = (n) => { let c = 0; for (let i = 1; i <= n; i++) if (n % i === 0) c++; return c; };
+const sup = (b, e) => `${b}<sup>${e}</sup>`;
+const dateY = () => pick([2024, 2025, 2026]);
+
+const ADV = {
+  // ---------- Số tự nhiên ----------
+  natural: [
+    () => {
+      const a = pick([2, 3, 4, 7, 8, 9, 13, 17]), n = R(20, 2026);
+      const ans = powMod(a, n, 10);
+      const cyc = []; let x = a % 10; for (let i = 0; i < 4; i++) { cyc.push(x); x = (x * a) % 10; }
+      return build(`Chữ số tận cùng của ${sup(a, n)} là:`, ans, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => d !== ans).sort(() => Math.random() - 0.5), `Chữ số tận cùng của lũy thừa ${a} lặp lại theo chu kì 4: ${cyc.join(', ')}. Vì ${n} chia 4 dư ${n % 4} ⇒ tận cùng là ${ans}.`);
+    },
+    () => {
+      const N = R(60, 999);
+      const ans = N < 10 ? N : N < 100 ? 9 + 2 * (N - 9) : 9 + 180 + 3 * (N - 99);
+      return build(`Viết liên tiếp các số tự nhiên từ 1 đến ${N} thì phải viết tất cả bao nhiêu chữ số?`, ans, [ans + 9, ans - 9, 3 * N, ans + 1], `Từ 1→9: 9 chữ số; từ 10→99: 90·2 = 180 chữ số${N >= 100 ? `; từ 100→${N}: ${N - 99}·3 = ${3 * (N - 99)} chữ số` : ''}. Tổng: ${ans}.`, near(ans, 20));
+    },
+    () => {
+      const N = R(120, 450);
+      const K = 9 + 180 + 3 * (N - 99);
+      return build(`Để đánh số trang một cuốn nhật kí hải trình (bắt đầu từ trang 1) cần dùng tất cả ${K} chữ số. Cuốn nhật kí có bao nhiêu trang?`, N, [N + 3, N - 1, Math.round(K / 3), N + 30], `Trang 1–9 dùng 9 chữ số, trang 10–99 dùng 180 chữ số. Còn ${K} − 189 = ${K - 189} chữ số cho các trang có 3 chữ số ⇒ ${(K - 189) / 3} trang. Số trang: 99 + ${(K - 189) / 3} = ${N}.`, near(N, 15));
+    },
+    () => {
+      const a = pick([2, 3]), n = R(10, 60);
+      const ans = a === 2 ? `${sup(2, n + 1)} − 1` : `(${sup(3, n + 1)} − 1) : 2`;
+      const opts = a === 2 ? [`${sup(2, n)} − 1`, sup(2, n + 1), `${sup(2, n + 1)} + 1`] : [`${sup(3, n + 1)} − 1`, `(${sup(3, n)} − 1) : 2`, `${sup(3, n + 1)} : 2`];
+      return build(`Tính tổng S = 1 + ${a} + ${sup(a, 2)} + ${sup(a, 3)} + … + ${sup(a, n)}`, ans, opts, `Nhân hai vế với ${a}: ${a}S = ${a} + ${sup(a, 2)} + … + ${sup(a, n + 1)}. Lấy ${a}S − S = ${sup(a, n + 1)} − 1 ⇒ S = ${ans}.`);
+    },
+    () => {
+      const pairs = [[2, 3, 3, 2], [2, 5, 5, 2], [3, 4, 4, 3], [5, 3, 11, 2], [2, 7, 5, 3], [3, 5, 5, 3]];
+      const [a, p, b, q] = pick(pairs), k = R(10, 200);
+      const A = a ** p, B = b ** q;
+      const ans = A > B ? '&gt;' : '&lt;';
+      return build(`So sánh: ${sup(a, p * k)} … ${sup(b, q * k)}`, ans, ['&gt;', '&lt;', '=', 'Không so sánh được'], `${sup(a, p * k)} = (${sup(a, p)})<sup>${k}</sup> = ${sup(A, k)} và ${sup(b, q * k)} = (${sup(b, q)})<sup>${k}</sup> = ${sup(B, k)}. Vì ${A} ${ans} ${B} nên ${sup(a, p * k)} ${ans} ${sup(b, q * k)}.`);
+    },
+    () => {
+      const a = pick([2, 3, 5]), m = R(2, a === 2 ? 8 : 4);
+      const val = (a + 1) * a ** m;
+      return build(`Tìm số tự nhiên x biết: ${sup(a, 'x')} + ${sup(a, 'x+1')} = ${val}`, m, [m + 1, m - 1, m + 2, val / (a + 1)], `${sup(a, 'x')} + ${sup(a, 'x')}·${a} = ${sup(a, 'x')}·${a + 1} = ${val} ⇒ ${sup(a, 'x')} = ${val / (a + 1)} = ${sup(a, m)} ⇒ x = ${m}.`, () => R(0, 9));
+    },
+    () => {
+      const N = R(10, 130);
+      const ans = Math.floor(N / 5) + Math.floor(N / 25) + Math.floor(N / 125);
+      return build(`Tích 1 · 2 · 3 · … · ${N} có tận cùng bằng bao nhiêu chữ số 0?`, ans, [Math.floor(N / 10), Math.floor(N / 5), ans + 1, ans - 1], `Mỗi chữ số 0 do một cặp 2·5 tạo ra; thừa số 5 ít hơn 2. Số thừa số 5: [${N}/5] + [${N}/25]${N >= 125 ? ` + [${N}/125]` : ''} = ${ans}.`, near(ans, 4));
+    },
+    () => {
+      const d = R(2, 9), n = R(3, 6);
+      const num = Number(String(d).repeat(n));
+      const s = d * n;
+      return build(`Số ${num} (gồm ${n} chữ số ${d}) chia cho 9 dư bao nhiêu?`, s % 9, [(s + 1) % 9, d, (s + 3) % 9, 0].filter((v, i, arr) => true), `Một số và tổng các chữ số của nó có cùng số dư khi chia cho 9. Tổng chữ số = ${d}·${n} = ${s}, chia 9 dư ${s % 9}.`, () => R(0, 8));
+    },
+  ],
+
+  // ---------- Chia hết – Số nguyên tố ----------
+  divisibility: [
+    () => {
+      const [a, b] = pick([[2, 3], [2, 5], [3, 5], [3, 7], [2, 7]]), N = R(50, 500);
+      const ans = Math.floor(N / a) + Math.floor(N / b) - Math.floor(N / (a * b));
+      return build(`Từ 1 đến ${N} có bao nhiêu số chia hết cho ${a} <b>hoặc</b> cho ${b}?`, ans, [Math.floor(N / a) + Math.floor(N / b), N - ans, Math.floor(N / (a * b)), ans + 1], `Chia hết cho ${a}: ${Math.floor(N / a)} số; cho ${b}: ${Math.floor(N / b)} số; cho cả hai (cho ${a * b}): ${Math.floor(N / (a * b))} số (bị đếm 2 lần). Kết quả: ${Math.floor(N / a)} + ${Math.floor(N / b)} − ${Math.floor(N / (a * b))} = ${ans}.`, near(ans, 10));
+    },
+    () => {
+      const N = R(50, 300);
+      const both = Math.floor(N / 2) + Math.floor(N / 3) - Math.floor(N / 6);
+      const ans = N - both;
+      return build(`Từ 1 đến ${N} có bao nhiêu số <b>không</b> chia hết cho 2 và cũng <b>không</b> chia hết cho 3?`, ans, [both, Math.floor(N / 6), ans + 1, N - Math.floor(N / 2)], `Số chia hết cho 2 hoặc 3: ${Math.floor(N / 2)} + ${Math.floor(N / 3)} − ${Math.floor(N / 6)} = ${both}. Còn lại: ${N} − ${both} = ${ans}.`, near(ans, 8));
+    },
+    () => {
+      const a = R(2, 5), b = R(1, 3), c = R(0, 2);
+      const n = 2 ** a * 3 ** b * 5 ** c;
+      const ans = (a + 1) * (b + 1) * (c + 1);
+      const f = [`2${a > 1 ? `<sup>${a}</sup>` : ''}`, `3${b > 1 ? `<sup>${b}</sup>` : ''}`, c ? `5${c > 1 ? `<sup>${c}</sup>` : ''}` : ''].filter(Boolean).join('·');
+      return build(`Số ${n} có bao nhiêu ước?`, ans, [a * b * (c || 1), ans + 1, ans - 2, a + b + c + 1], `${n} = ${f}. Nếu n = p<sup>x</sup>·q<sup>y</sup>·r<sup>z</sup> thì số ước là (x+1)(y+1)(z+1) = ${[a + 1, b + 1, c + 1].join('·')} = ${ans}.`, near(ans, 4));
+    },
+    () => {
+      const k = R(11, 60), sq = k * k;
+      const bad = [1, 2, 3].map(() => { let v; do { v = R(150, 3600); } while (![2, 3, 7, 8].includes(v % 10)); return v; });
+      return build('Số nào sau đây là <b>số chính phương</b>?', sq, bad, `${sq} = ${k}<sup>2</sup>. Các số còn lại tận cùng bằng 2, 3, 7 hoặc 8 nên không thể là số chính phương.`);
+    },
+    () => {
+      const p = pick([3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]);
+      const S = p + 2;
+      return build(`Tổng của hai số nguyên tố bằng ${S}. Số lớn hơn là:`, p, [S - 1, S - 3, (S + 1) / 2, p + 2], `${S} là số lẻ ⇒ một số phải chẵn, tức là số 2. Số còn lại: ${S} − 2 = ${p}.`, near(p, 6));
+    },
+    factQ([
+      ['Tìm số nguyên tố p sao cho p + 2 và p + 4 cũng là số nguyên tố.', 'p = 3', ['p = 5', 'p = 2', 'Không có'], 'p, p+2, p+4 chia cho 3 có 3 số dư khác nhau ⇒ một số chia hết cho 3, số đó phải bằng 3 ⇒ p = 3 (3, 5, 7).'],
+      ['Tìm số nguyên tố p sao cho p + 1 cũng là số nguyên tố.', 'p = 2', ['p = 3', 'p = 5', 'Có vô số'], 'p và p+1 có một số chẵn ⇒ số đó là 2 ⇒ p = 2.'],
+      ['Số nguyên tố p &gt; 3 khi chia cho 6 có thể có số dư là:', '1 hoặc 5', ['2 hoặc 4', '3', '0 hoặc 3'], 'Dư 0, 2, 4 ⇒ p chẵn; dư 3 ⇒ p ⋮ 3. Chỉ còn dư 1 hoặc 5.'],
+      ['Tích của hai số tự nhiên liên tiếp luôn chia hết cho:', '2', ['3', '5', '4'], 'Trong hai số liên tiếp có một số chẵn.'],
+      ['Tích của ba số tự nhiên liên tiếp luôn chia hết cho:', '6', ['4', '5', '9'], 'Trong 3 số liên tiếp có một số chẵn và một số chia hết cho 3.'],
+      ['Một số chính phương chia cho 3 <b>không thể</b> có số dư là:', '2', ['0', '1', 'Cả 0 và 1'], 'n = 3k, 3k±1 ⇒ n² chia 3 dư 0 hoặc 1.'],
+      ['Số tự nhiên nào có số ước là một số <b>lẻ</b>?', 'Số chính phương', ['Số nguyên tố', 'Số chẵn', 'Số lẻ'], 'Ước của n đi theo cặp (d, n/d); chỉ khi n là số chính phương mới có ước √n không có cặp.'],
+    ]),
+    () => {
+      const k = pick([4, 8, 11, 25]);
+      const tips = { 4: 'hai chữ số tận cùng tạo thành số chia hết cho 4', 8: 'ba chữ số tận cùng tạo thành số chia hết cho 8', 11: 'hiệu (tổng chữ số hàng lẻ − tổng chữ số hàng chẵn) chia hết cho 11', 25: 'hai chữ số tận cùng là 00, 25, 50 hoặc 75' };
+      const good = numberWith((n) => n % k === 0, 1000, 99999);
+      const bad = [1, 2, 3].map(() => numberWith((n) => n % k !== 0 && n % 2 === good % 2, 1000, 99999));
+      return build(`Số nào sau đây chia hết cho ${k}?`, good, bad, `Dấu hiệu chia hết cho ${k}: ${tips[k]}. ${good} = ${k} · ${good / k}.`);
+    },
+    () => {
+      const x = R(1, 9), y = R(0, 9);
+      if ((x + y) % 9 === 0) return ADV.divisibility[0]();
+      const a = (9 - ((x + y) % 9)) % 9;
+      const num = `${x}${a}${y}0`;
+      return build(`Tìm số <b>${x}a${y}b</b> chia hết cho cả 2, 5 và 9.`, num, [`${x}${(a + 3) % 10}${y}0`, `${x}${a}${y}5`, `${x}${(a + 1) % 10}${y}0`, `${x}${9 - a}${y}0`], `Chia hết cho 2 và 5 ⇒ b = 0. Chia hết cho 9 ⇒ ${x} + a + ${y} + 0 ⋮ 9 ⇒ a = ${a}. Số cần tìm: ${num}.`);
+    },
+    () => {
+      const n = pick([12, 24, 36, 48, 60, 30, 42, 20, 40, 50, 18]);
+      const cands = [3, 5, 7, 9, 11, 13, 15, 31, 63];
+      const dividesA = (m) => { let s = 0; for (let i = 1; i <= n; i++) s = (s + powMod(2, i, m)) % m; return s === 0; };
+      const yes = cands.filter(dividesA), no = cands.filter((m) => !dividesA(m));
+      if (!yes.length || no.length < 3) return ADV.divisibility[0]();
+      const ans = pick(yes);
+      return build(`Cho A = 2 + ${sup(2, 2)} + ${sup(2, 3)} + … + ${sup(2, n)}. A chia hết cho số nào sau đây?`, ans, shuffle(no), `Nhóm các số hạng thích hợp: ví dụ (2 + ${sup(2, 2)}) = 2·3, (2 + ${sup(2, 2)} + ${sup(2, 3)}) = 2·7, (2 + … + ${sup(2, 4)}) = 2·15. Với ${n} số hạng, A chia hết cho ${yes.join(', ')}.`);
+    },
+  ],
+
+  // ---------- Ước – Bội – ƯCLN – BCNN ----------
+  gcdlcm: [
+    () => {
+      const [a, b, c] = pick([[2, 3, 4], [3, 4, 5], [4, 5, 6], [2, 3, 5], [3, 5, 7], [4, 6, 9]]);
+      const L = lcm(lcm(a, b), c), r = R(1, Math.min(a, b, c) - 1);
+      const ans = L + r;
+      return build(`Tìm số tự nhiên nhỏ nhất (lớn hơn ${r}) mà khi chia cho ${a}, ${b}, ${c} đều dư ${r}.`, ans, [L, L - r, a * b * c + r, 2 * L + r], `Số cần tìm trừ đi ${r} thì chia hết cho ${a}, ${b}, ${c} ⇒ là BCNN(${a}, ${b}, ${c}) = ${L}. Vậy số đó là ${L} + ${r} = ${ans}.`, near(ans, 10));
+    },
+    () => {
+      const ks = pick([[2, 3, 4, 5], [3, 4, 5], [2, 3, 4], [4, 5, 6], [3, 4, 6]]);
+      const L = ks.reduce(lcm);
+      const ans = L - 1;
+      return build(`Tìm số tự nhiên nhỏ nhất khi chia cho ${ks.join(', ')} thì được số dư lần lượt là ${ks.map((k) => k - 1).join(', ')}.`, ans, [L, L + 1, ks.reduce((x, y) => x * y) - 1, 2 * L - 1], `Số đó cộng thêm 1 thì chia hết cho ${ks.join(', ')} ⇒ bằng BCNN = ${L}. Số cần tìm: ${L} − 1 = ${ans}.`, near(ans, 10));
+    },
+    () => {
+      const g = R(6, 15), [x, y] = coprimePair(7);
+      const r1 = R(1, g - 1), r2 = R(1, g - 1);
+      const a = g * x + r1, b = g * y + r2;
+      if (gcd(a - r1, b - r2) !== g) return ADV.gcdlcm[0]();
+      return build(`Thuyền trưởng có ${a} đồng vàng và ${b} viên ngọc, chia đều cho các thủy thủ thì thừa ${r1} đồng vàng và ${r2} viên ngọc. Có <b>nhiều nhất</b> bao nhiêu thủy thủ?`, g, [gcd(a, b) === g ? g + 1 : gcd(a, b), g * 2, r1 + r2, g - 1], `Số thủy thủ là ước chung của ${a} − ${r1} = ${a - r1} và ${b} − ${r2} = ${b - r2}, lớn hơn ${Math.max(r1, r2)}. Nhiều nhất: ƯCLN(${a - r1}, ${b - r2}) = ${g}.`, near(g, 5));
+    },
+    () => {
+      const g = R(2, 9), [x, y] = coprimePair(7);
+      const a = g * x, b = g * y, L = g * x * y;
+      return build(`Biết ƯCLN(a, b) = ${g}, BCNN(a, b) = ${L} và a = ${a}. Tìm b.`, b, [L / g, L - a, a * g, b + g], `a · b = ƯCLN · BCNN ⇒ b = ${g} · ${L} : ${a} = ${b}.`, near(b, 10));
+    },
+    () => {
+      const a = pick([12, 15, 18, 20, 24, 30, 40]), b = pick([16, 20, 25, 36, 45, 50].filter((v) => v !== a));
+      const L = lcm(a, b), h0 = R(6, 8);
+      const total = h0 * 60 + L, hh = Math.floor(total / 60) % 24, mm = total % 60;
+      const f = (h, m) => `${h} giờ ${String(m).padStart(2, '0')} phút`;
+      return build(`Lúc ${h0} giờ sáng, hai tàu cùng rời cảng. Tàu A cứ ${a} phút quay về cảng một lần, tàu B cứ ${b} phút. Lần đầu tiên hai tàu cùng về cảng là lúc:`, f(hh, mm), [f(Math.floor((h0 * 60 + a * b) / 60) % 24, (h0 * 60 + a * b) % 60), f(Math.floor((h0 * 60 + gcd(a, b)) / 60), (h0 * 60 + gcd(a, b)) % 60), f(hh + 1, mm)], `Thời gian = BCNN(${a}, ${b}) = ${L} phút ⇒ lúc ${f(hh, mm)}.`);
+    },
+    () => {
+      const a = pick([3, 4, 6, 7, 9, 12]), m = R(20, 200), n = m + R(50, 300);
+      const ans = Math.floor(n / a) - Math.floor((m - 1) / a);
+      return build(`Có bao nhiêu bội của ${a} nằm trong đoạn từ ${m} đến ${n}?`, ans, [Math.floor((n - m) / a), ans + 1, Math.floor(n / a), ans - 1], `Số bội của ${a} từ 1 đến ${n}: ${Math.floor(n / a)}; từ 1 đến ${m - 1}: ${Math.floor((m - 1) / a)}. Hiệu: ${ans}.`, near(ans, 5));
+    },
+    factQ([
+      ['Với mọi số tự nhiên n, ƯCLN(n, n + 1) bằng:', '1', ['n', '2', 'n + 1'], 'Gọi d là ước chung ⇒ d | (n+1) − n = 1 ⇒ d = 1.'],
+      ['Với mọi số tự nhiên n, ƯCLN(2n + 1, 2n + 3) bằng:', '1', ['2', '3', '2n + 1'], 'd | (2n+3) − (2n+1) = 2, mà 2n+1 lẻ ⇒ d = 1.'],
+      ['Với mọi số tự nhiên n, ƯCLN(n, 2n + 1) bằng:', '1', ['n', '2', 'Phụ thuộc vào n'], 'd | n ⇒ d | 2n; d | 2n+1 ⇒ d | 1.'],
+      ['Nếu ƯCLN(a, b) = 1 thì BCNN(a, b) bằng:', 'a · b', ['1', 'a + b', 'Số lớn hơn'], 'Vì a · b = ƯCLN · BCNN = 1 · BCNN.'],
+      ['Hai số tự nhiên liên tiếp có BCNN bằng:', 'Tích của chúng', ['Tổng của chúng', 'Số lớn hơn', '1'], 'Hai số liên tiếp nguyên tố cùng nhau ⇒ BCNN = tích.'],
+    ]),
+  ],
+
+  // ---------- Số nguyên ----------
+  integers: [
+    () => {
+      const n = R(20, 400);
+      const ans = n % 2 === 0 ? -n / 2 : (n + 1) / 2;
+      return build(`Tính S = 1 − 2 + 3 − 4 + … ${n % 2 ? '+' : '−'} ${n}`, ans, [-ans, n, n % 2 ? -(n - 1) / 2 : n / 2 + 1, 0], n % 2 === 0 ? `Ghép thành ${n / 2} cặp (1 − 2), (3 − 4), …, mỗi cặp bằng −1 ⇒ S = −${n / 2}.` : `Ghép ${(n - 1) / 2} cặp đầu, mỗi cặp bằng −1, cộng thêm số cuối ${n}: S = −${(n - 1) / 2} + ${n} = ${ans}.`, near(ans, 5));
+    },
+    () => {
+      const a = R(1, 15), b = R(1, 15);
+      return build(`Tìm x biết: (x − ${a}) · (x + ${b}) = 0`, `x = ${a} hoặc x = −${b}`, [`x = −${a} hoặc x = ${b}`, `x = ${a}`, `x = ${a} hoặc x = ${b}`], `Tích bằng 0 khi một thừa số bằng 0: x − ${a} = 0 ⇒ x = ${a}; x + ${b} = 0 ⇒ x = −${b}.`);
+    },
+    () => {
+      const n = pick([4, 6, 8, 9, 10, 12, 15, 16, 18, 20]);
+      const ans = 2 * numDivisors(n);
+      return build(`Có bao nhiêu cặp số nguyên (x; y) thỏa mãn x · y = ${n}?`, ans, [numDivisors(n), ans / 2 + 1, ans + 2, ans - 2], `x là một ước nguyên của ${n} (kể cả ước âm): có ${numDivisors(n)} ước dương và ${numDivisors(n)} ước âm ⇒ ${ans} cặp.`, near(ans, 4));
+    },
+    () => {
+      const k = pick([3, 4, 5, 6, 7, 8, 9, 10, 11, 13]);
+      const m = k - 1, ans = 2 * numDivisors(m);
+      return build(`Có bao nhiêu số nguyên n để (n + ${k}) chia hết cho (n + 1)?`, ans, [numDivisors(m), ans + 2, ans - 1, m], `n + ${k} = (n + 1) + ${m} ⇒ (n + 1) phải là ước nguyên của ${m}. ${m} có ${ans} ước nguyên ⇒ ${ans} giá trị n.`, near(ans, 3));
+    },
+    () => {
+      const a = R(-15, 15), b = R(1, 20);
+      return build(`Tìm x biết: |x − ${neg(a)}| = ${b}`.replace('− (', '− ('), `x = ${a + b} hoặc x = ${a - b}`, [`x = ${a + b}`, `x = ${b - a} hoặc x = ${-a - b}`, `x = ${a - b}`], `|x − ${neg(a)}| = ${b} ⇒ x − ${neg(a)} = ${b} hoặc x − ${neg(a)} = −${b} ⇒ x = ${a + b} hoặc x = ${a - b}.`);
+    },
+    () => {
+      const n = R(3, 6);
+      let p = 1; for (let i = 1; i <= n; i++) p *= -i;
+      return build(`Tính: ${[...Array(n)].map((_, i) => `(−${i + 1})`).join(' · ')}`, p, [-p, p / n, -p + 1], `Có ${n} thừa số âm (${n % 2 ? 'lẻ' : 'chẵn'}) ⇒ tích ${p < 0 ? 'âm' : 'dương'}; giá trị tuyệt đối: ${n}! = ${Math.abs(p)} ⇒ ${p}.`, near(p, 10));
+    },
+    () => {
+      const a = R(-25, -2), b = R(5, 40), c = b - R(1, 9);
+      const ans = a * (b - c);
+      return build(`Tính nhanh: ${neg(a)} · ${b} − ${neg(a)} · ${c}`, ans, [a * (b + c), -ans, a * b + c], `Đặt thừa số chung: ${neg(a)} · (${b} − ${c}) = ${neg(a)} · ${b - c} = ${ans}.`, near(ans, 20));
+    },
+    () => {
+      const n = 2 * R(5, 75);
+      return build(`Tính S = 2 − 4 + 6 − 8 + … + ${2 * n - 2} − ${2 * n}`, -n, [n, -2 * n, 2 * n, -n + 2], `Có ${n} số hạng, ghép thành ${n / 2} cặp (2 − 4), (6 − 8), …, mỗi cặp bằng −2 ⇒ S = ${n / 2} · (−2) = −${n}.`, near(-n, 6));
+    },
+  ],
+
+  // ---------- Hình học trực quan ----------
+  shapes: [
+    () => {
+      const a = R(3, 20), k = R(1, 5);
+      const inc = k * (2 * a + k);
+      return build(`Nếu tăng cạnh một hình vuông thêm ${k} cm thì diện tích tăng thêm ${inc} cm². Cạnh hình vuông ban đầu là:`, `${a} cm`, [`${a + k} cm`, `${inc / k} cm`, `${a - 1} cm`], `Phần tăng gồm 2 hình chữ nhật ${a}×${k} và 1 hình vuông ${k}×${k}: 2·${k}·a + ${k * k} = ${inc} ⇒ a = (${inc} − ${k * k}) : ${2 * k} = ${a} cm.`, () => `${R(2, 30)} cm`);
+    },
+    () => {
+      const w = R(3, 20), d = R(2, 15), l = w + d;
+      const P = 2 * (l + w);
+      return build(`Một hình chữ nhật có chu vi ${P} m, chiều dài hơn chiều rộng ${d} m. Diện tích hình chữ nhật là:`, `${l * w} m²`, [`${(P / 4) ** 2} m²`, `${l * w + d} m²`, `${P * d} m²`], `Nửa chu vi: ${P / 2} m. Rộng = (${P / 2} − ${d}) : 2 = ${w} m; dài = ${l} m ⇒ S = ${l * w} m².`, () => `${l * w + R(-20, 20)} m²`);
+    },
+    () => {
+      const w = R(2, 15), k = R(2, 5), l = k * w, P = 2 * (l + w);
+      return build(`Một hình chữ nhật có chiều dài gấp ${k} lần chiều rộng và chu vi bằng ${P} cm. Diện tích là:`, `${l * w} cm²`, [`${w * w} cm²`, `${P * k} cm²`, `${l * w * 2} cm²`], `Nửa chu vi = ${P / 2} cm ứng với ${k + 1} phần bằng nhau ⇒ rộng = ${w} cm, dài = ${l} cm ⇒ S = ${l * w} cm².`, () => `${l * w + R(-15, 15)} cm²`);
+    },
+    () => {
+      const n = R(2, 6);
+      let ans = 0; for (let k = 1; k <= n; k++) ans += k * k;
+      return build(`Một bảng ô vuông kích thước ${n} × ${n} (gồm ${n * n} ô vuông nhỏ). Có tất cả bao nhiêu hình vuông trên bảng?`, ans, [n * n, n * n + 1, ans + n, 2 * n * n], `Đếm theo cạnh: cạnh 1 có ${n}², cạnh 2 có ${n - 1}², … cạnh ${n} có 1² ⇒ ${[...Array(n)].map((_, i) => `${(n - i) ** 2}`).join(' + ')} = ${ans}.`, near(ans, 8));
+    },
+    () => {
+      const n = R(3, 10);
+      const ans = (n * (n + 1)) / 2;
+      return build(`Một dải gồm ${n} ô vuông xếp thành một hàng. Có tất cả bao nhiêu hình chữ nhật (kể cả hình vuông) trong dải đó?`, ans, [n, 2 * n, n * n, ans - 1], `Mỗi hình chữ nhật xác định bởi 2 trong ${n + 1} vạch dọc: ${n + 1}·${n} : 2 = ${ans}.`, near(ans, 6));
+    },
+    () => {
+      const a = R(10, 40), b = R(6, a - 2), w = R(1, 2);
+      const ans = (a - 2 * w) * (b - 2 * w);
+      return build(`Một khu vườn hình chữ nhật ${a} m × ${b} m. Người ta làm lối đi rộng ${w} m chạy sát xung quanh <b>bên trong</b> vườn. Diện tích phần còn lại để trồng cây là:`, `${ans} m²`, [`${(a - w) * (b - w)} m²`, `${a * b - 2 * w * (a + b)} m²`, `${a * b} m²`], `Phần trồng cây là hình chữ nhật (${a} − ${2 * w}) × (${b} − ${2 * w}) = ${a - 2 * w} × ${b - 2 * w} = ${ans} m².`, () => `${ans + R(-30, 30)} m²`);
+    },
+    () => {
+      const a = R(3, 15), h = R(2, a - 1);
+      return build(`Một hình thoi có chu vi ${4 * a} cm và chiều cao ${h} cm. Diện tích hình thoi là:`, `${a * h} cm²`, [`${4 * a * h} cm²`, `${(a * h) / 2} cm²`, `${a * a} cm²`], `Hình thoi cũng là hình bình hành: cạnh = ${4 * a} : 4 = ${a} cm ⇒ S = cạnh · chiều cao = ${a}·${h} = ${a * h} cm².`, () => `${a * h + R(-10, 10)} cm²`);
+    },
+    () => {
+      const a = R(2, 12), k = pick([2, 3, 4]);
+      return build(`Ghép ${k} hình vuông cạnh ${a} cm thành một hàng để được một hình chữ nhật. Chu vi hình chữ nhật đó là:`, `${2 * (k * a + a)} cm`, [`${4 * a * k} cm`, `${k * a + a} cm`, `${2 * k * a} cm`], `Hình chữ nhật có dài ${k}·${a} = ${k * a} cm, rộng ${a} cm ⇒ C = 2·(${k * a} + ${a}) = ${2 * (k * a + a)} cm.`, () => `${R(10, 120)} cm`);
+    },
+  ],
+
+  // ---------- Phân số ----------
+  fractions: [
+    () => {
+      const n = R(5, 99);
+      return build(`Tính: ${fr(1, '1·2')} + ${fr(1, '2·3')} + ${fr(1, '3·4')} + … + ${fr(1, `${n}·${n + 1}`)}`, fr(n, n + 1), [fr(1, n + 1), fr(n - 1, n), fr(n + 1, n + 2)], `Vì ${fr(1, 'k(k+1)')} = ${fr(1, 'k')} − ${fr(1, 'k+1')}, tổng = 1 − ${fr(1, 2)} + ${fr(1, 2)} − ${fr(1, 3)} + … − ${fr(1, n + 1)} = 1 − ${fr(1, n + 1)} = ${fr(n, n + 1)}.`);
+    },
+    () => {
+      const n = R(4, 40), last = 2 * n + 1;
+      return build(`Tính: ${fr(2, '1·3')} + ${fr(2, '3·5')} + ${fr(2, '5·7')} + … + ${fr(2, `${2 * n - 1}·${last}`)}`, fr(2 * n, last), [fr(n, last), fr(1, last), fr(2 * n - 1, last), fr(2 * n, last - 2)], `${fr(2, 'k(k+2)')} = ${fr(1, 'k')} − ${fr(1, 'k+2')} ⇒ tổng = 1 − ${fr(1, last)} = ${fr(2 * n, last)}.`);
+    },
+    () => {
+      const n = R(4, 10), d = 2 ** n;
+      return build(`Tính: ${fr(1, 2)} + ${fr(1, 4)} + ${fr(1, 8)} + … + ${fr(1, d)}`, fr(d - 1, d), [fr(1, d), fr(n, d), '1', fr(d + 1, d)], `Mỗi lần cộng thêm, phần còn thiếu để đủ 1 giảm một nửa: tổng = 1 − ${fr(1, d)} = ${fr(d - 1, d)}.`);
+    },
+    () => {
+      const [a, b] = pick([[2, 3], [3, 6], [4, 12], [3, 4], [2, 6], [6, 12], [4, 6], [5, 20], [10, 15]]);
+      return build(`Vòi A chảy một mình đầy bể trong ${a} giờ, vòi B chảy một mình đầy bể trong ${b} giờ. Nếu mở cả hai vòi thì sau bao lâu đầy bể?`, `${frS(a * b, a + b)} giờ`, [`${(a + b) / 2} giờ`, `${frS(a + b, a * b)} giờ`, `${a + b} giờ`], `Mỗi giờ: A chảy ${fr(1, a)} bể, B chảy ${fr(1, b)} bể, cả hai chảy ${frS(a + b, a * b)} bể ⇒ thời gian = 1 : ${frS(a + b, a * b)} = ${frS(a * b, a + b)} giờ.`);
+    },
+    () => {
+      const a = pick([2, 3, 4, 5]), b = pick([2, 3, 4, 5]), T = a * b * R(2, 12);
+      const d1 = T / a, rest = T - d1, d2 = rest / b, rem = rest - d2;
+      return build(`Một thủy thủ đọc cuốn sách: ngày đầu đọc ${fr(1, a)} số trang, ngày thứ hai đọc ${fr(1, b)} số trang <b>còn lại</b>, cuối cùng còn ${rem} trang. Cuốn sách có bao nhiêu trang?`, T, [rem * a, rem * b, T + rem, rem + d1], `Sau ngày 1 còn ${fr(a - 1, a)} sách; sau ngày 2 còn ${fr(a - 1, a)} · ${fr(b - 1, b)} = ${frS((a - 1) * (b - 1), a * b)} sách = ${rem} trang ⇒ cả cuốn: ${rem} : ${frS((a - 1) * (b - 1), a * b)} = ${T} trang.`, near(T, 20));
+    },
+    () => {
+      const n = R(20, 3000);
+      return build(`So sánh: ${fr(n, n + 1)} … ${fr(n + 1, n + 2)}`, '&lt;', ['&gt;', '&lt;', '=', 'Không so sánh được'], `So sánh phần bù tới 1: 1 − ${fr(n, n + 1)} = ${fr(1, n + 1)} &gt; ${fr(1, n + 2)} = 1 − ${fr(n + 1, n + 2)}. Phần bù lớn hơn thì phân số nhỏ hơn ⇒ ${fr(n, n + 1)} &lt; ${fr(n + 1, n + 2)}.`);
+    },
+    () => {
+      const a = R(5, 40), b = R(5, 40);
+      return build(`So sánh: ${fr(a, 2 * a + 1)} … ${fr(b, 2 * b - 1)}`, '&lt;', ['&gt;', '&lt;', '=', 'Không so sánh được'], `Dùng phân số trung gian ${fr(1, 2)}: ${fr(a, 2 * a + 1)} &lt; ${fr(a, 2 * a)} = ${fr(1, 2)} = ${fr(b, 2 * b)} &lt; ${fr(b, 2 * b - 1)}.`);
+    },
+    () => {
+      let a, b; do { a = R(1, 9); b = R(2, 12); } while (gcd(a, b) !== 1 || a === b);
+      const k = R(2, 12), S = k * (a + b);
+      return build(`Tìm phân số bằng ${fr(a, b)} và có tổng của tử và mẫu bằng ${S}.`, fr(k * a, k * b), [fr(k * a + 1, k * b - 1), fr(k * b, k * a), fr(a * S / (a + b) + 2, b * S / (a + b) - 2), fr(k * a - a, k * b + a)], `Phân số cần tìm có dạng ${fr(`${a}k`, `${b}k`)}; ${a}k + ${b}k = ${S} ⇒ k = ${k} ⇒ ${fr(k * a, k * b)}.`);
+    },
+  ],
+
+  // ---------- Số thập phân & Phần trăm ----------
+  decimals: [
+    () => {
+      const p = pick([10, 20, 30, 40, 50]);
+      const d = (p * p) / 100;
+      return build(`Giá một thanh kiếm tăng ${p}%, sau đó lại giảm ${p}%. So với giá ban đầu, giá mới:`, `Giảm ${dec(d)}%`, ['Không đổi', `Tăng ${dec(d)}%`, `Giảm ${p}%`, `Giảm ${2 * p}%`], `Giá mới = giá cũ · ${dec(1 + p / 100)} · ${dec(1 - p / 100)} = giá cũ · ${dec(1 - d / 100, 4)} ⇒ giảm ${dec(d)}%.`);
+    },
+    () => {
+      const p = pick([10, 20, 25, 50]), q = pick([10, 20, 30, 40]);
+      const t = p + q - (p * q) / 100;
+      return build(`Một món hàng được giảm giá ${p}%, sau đó giảm tiếp ${q}% trên giá mới. Tổng cộng món hàng được giảm bao nhiêu phần trăm so với giá gốc?`, `${dec(t)}%`, [`${p + q}%`, `${dec((p * q) / 100)}%`, `${Math.abs(p - q) || 5}%`], `Giá cuối = gốc · ${dec(1 - p / 100)} · ${dec(1 - q / 100)} = gốc · ${dec((1 - p / 100) * (1 - q / 100), 4)} ⇒ giảm ${dec(t)}%.`, () => `${R(5, 70)}%`);
+    },
+    () => {
+      const [m, w] = pick([[10, 40], [20, 80], [15, 85], [5, 45], [30, 120], [25, 75], [6, 194]]);
+      const p = (100 * m) / (m + w);
+      return build(`Hòa tan ${m} g muối vào ${w} g nước. Tỉ số phần trăm muối trong dung dịch là:`, `${dec(p)}%`, [`${dec((100 * m) / w)}%`, `${m}%`, `${dec(100 - p)}%`], `Khối lượng dung dịch = ${m} + ${w} = ${m + w} g ⇒ ${m} : ${m + w} · 100% = ${dec(p)}%.`, () => `${R(1, 60)}%`);
+    },
+    () => {
+      const [A, p, W] = pick([[200, 10, 50], [300, 20, 100], [400, 15, 200], [100, 20, 100], [500, 8, 300], [600, 10, 200]]);
+      const salt = (A * p) / 100, np = (100 * salt) / (A + W);
+      return build(`Có ${A} g nước muối chứa ${p}% muối. Đổ thêm ${W} g nước lọc. Tỉ lệ muối trong dung dịch mới là:`, `${dec(np)}%`, [`${p}%`, `${dec((100 * salt) / W)}%`, `${dec(p - (W / A) * p / 2)}%`, `${dec(np + 2)}%`], `Lượng muối không đổi: ${A}·${p}% = ${dec(salt)} g. Dung dịch mới: ${A + W} g ⇒ ${dec(salt)} : ${A + W} · 100% = ${dec(np)}%.`);
+    },
+    () => {
+      const P = pick([10, 20, 50, 100]) * 1000000, r = pick([5, 6, 8, 10]);
+      const y1 = P * (1 + r / 100), y2 = Math.round(y1 * (1 + r / 100));
+      const f = (v) => Math.round(v).toLocaleString('vi-VN') + 'đ';
+      return build(`Gửi ${f(P)} với lãi suất ${r}%/năm, tiền lãi năm đầu được nhập vào vốn (lãi kép). Sau 2 năm, tổng số tiền nhận được là:`, f(y2), [f(P * (1 + (2 * r) / 100)), f(y1), f(P + (P * r) / 100 * 3)], `Sau năm 1: ${f(P)} · ${dec(1 + r / 100)} = ${f(y1)}. Sau năm 2: ${f(y1)} · ${dec(1 + r / 100)} = ${f(y2)}.`);
+    },
+    () => {
+      const a = pick([30, 40, 45, 60, 75]), b = pick([10, 15, 20, 25].filter((v) => v < a)), N = pick([200, 300, 400, 600, 800, 1000]);
+      const X = ((a - b) * N) / 100;
+      return build(`${a}% của một số lớn hơn ${b}% của chính số đó là ${dec(X)}. Số đó là:`, N, [X, N / 2, (X * 100) / a, N + 100], `(${a}% − ${b}%) của số đó = ${a - b}% của số đó = ${dec(X)} ⇒ số đó = ${dec(X)} : ${a - b}% = ${N}.`, near(N, 100));
+    },
+    () => {
+      const n = R(3, 6), avg = R(10, 16) / 2;
+      const target = Math.min(10, avg + pick([0.5, 1]));
+      const need = (n + 1) * target - n * avg;
+      if (need > 10 || need < 0) return ADV.decimals[0]();
+      return build(`Trung bình cộng điểm ${n} bài kiểm tra của Minh là ${dec(avg)}. Bài thứ ${n + 1} Minh cần được bao nhiêu điểm để trung bình cộng ${n + 1} bài là ${dec(target)}?`, dec(need), [dec(target), dec(need - 1), dec(Math.min(10, need + 0.5)), dec(avg + 1)], `Tổng điểm cần có: ${n + 1}·${dec(target)} = ${dec((n + 1) * target)}. Đã có: ${n}·${dec(avg)} = ${dec(n * avg)}. Bài ${n + 1} cần: ${dec(need)} điểm.`);
+    },
+    () => {
+      const v = pick([18, 24, 30, 36, 40]), t = pick([1.5, 2.5, 0.75, 1.25, 3.5]);
+      return build(`Một chiếc tàu đi với vận tốc ${v} km/h trong ${dec(t)} giờ. Quãng đường tàu đi được là:`, `${dec(v * t)} km`, [`${dec(v / t)} km`, `${dec(v + t)} km`, `${dec(v * t * 10)} km`], `Quãng đường = vận tốc · thời gian = ${v} · ${dec(t)} = ${dec(v * t)} km.`, () => `${dec(v * t + R(1, 9))} km`);
+    },
+  ],
+
+  // ---------- Điểm, đường thẳng, góc ----------
+  geometry: [
+    () => {
+      const n = R(4, 20);
+      const ans = (n * (n - 1)) / 2;
+      return build(`Vẽ ${n} đường thẳng phân biệt, không có hai đường nào song song và không có ba đường nào cùng đi qua một điểm. Có bao nhiêu giao điểm?`, ans, [n * (n - 1), n, ans + n, ans - 1], `Mỗi đường cắt ${n - 1} đường còn lại; mỗi giao điểm được đếm 2 lần ⇒ ${n}·${n - 1} : 2 = ${ans}.`, near(ans, 10));
+    },
+    () => {
+      const n = R(5, 20), A = (n * (n - 1)) / 2;
+      return build(`Một số đường thẳng (không có hai đường nào song song, không có ba đường nào đồng quy) tạo ra đúng ${A} giao điểm. Có bao nhiêu đường thẳng?`, n, [n + 1, n - 1, A / 2 | 0, 2 * n], `n(n − 1) : 2 = ${A} ⇒ n(n − 1) = ${2 * A} = ${n}·${n - 1} ⇒ n = ${n}.`, near(n, 4));
+    },
+    () => {
+      const n = R(6, 15), k = R(3, Math.min(6, n - 2));
+      const ans = (n * (n - 1)) / 2 - (k * (k - 1)) / 2 + 1;
+      return build(`Cho ${n} điểm, trong đó có đúng ${k} điểm thẳng hàng (ngoài ra không có 3 điểm nào khác thẳng hàng). Vẽ được bao nhiêu đường thẳng đi qua 2 trong ${n} điểm?`, ans, [(n * (n - 1)) / 2, ans - 1, ans + k, (n * (n - 1)) / 2 - (k * (k - 1)) / 2], `Nếu không có 3 điểm thẳng hàng: ${n}·${n - 1}:2 = ${(n * (n - 1)) / 2} đường. ${k} điểm thẳng hàng lẽ ra cho ${(k * (k - 1)) / 2} đường nhưng thực tế chỉ 1 ⇒ ${(n * (n - 1)) / 2} − ${(k * (k - 1)) / 2} + 1 = ${ans}.`, near(ans, 8));
+    },
+    () => {
+      const a = R(1, 12), b = a + R(2, 12) * 2;
+      return build(`Trên tia Ox lấy hai điểm A, B sao cho OA = ${a} cm, OB = ${b} cm. Gọi M là trung điểm của AB. Độ dài OM là:`, `${(a + b) / 2} cm`, [`${(b - a) / 2} cm`, `${b - a} cm`, `${a + b} cm`], `A nằm giữa O và B nên AB = ${b} − ${a} = ${b - a} cm, AM = ${(b - a) / 2} cm ⇒ OM = OA + AM = ${a} + ${(b - a) / 2} = ${(a + b) / 2} cm.`, () => `${R(1, 30)} cm`);
+    },
+    () => {
+      const a = R(2, 15), b = R(2, 15);
+      return build(`Vẽ hai tia đối nhau Ox và Ox'. Lấy A ∈ Ox, B ∈ Ox' với OA = ${a} cm, OB = ${b} cm. Độ dài AB là:`, `${a + b} cm`, [`${Math.abs(a - b) || 1} cm`, `${a * b} cm`, `${(a + b) / 2} cm`], `Hai tia đối nhau ⇒ O nằm giữa A và B ⇒ AB = OA + OB = ${a + b} cm.`, () => `${R(1, 30)} cm`);
+    },
+    () => {
+      const h = R(1, 11), m = pick([10, 20, 30, 40, 50]);
+      let ang = Math.abs(30 * h - 5.5 * m); if (ang > 180) ang = 360 - ang;
+      return build(`Lúc ${h} giờ ${m} phút, góc nhỏ hơn tạo bởi kim giờ và kim phút là:`, `${ang}°`, [`${Math.abs(30 * h - 6 * m) > 180 ? 360 - Math.abs(30 * h - 6 * m) : Math.abs(30 * h - 6 * m)}°`, `${360 - ang}°`, `${ang + 15}°`, `${Math.abs(ang - 30)}°`], `Mỗi phút kim phút quay 6°, kim giờ quay 0,5°. Kim phút: ${6 * m}°, kim giờ: ${30 * h} + ${0.5 * m} = ${30 * h + 0.5 * m}° (tính từ số 12) ⇒ góc = ${ang}°.`);
+    },
+    () => {
+      const n = R(4, 12), A = (n * (n - 1)) / 2;
+      return build(`Vẽ một số tia chung gốc O (không có tia nào trùng nhau) thì đếm được tất cả ${A} góc. Có bao nhiêu tia?`, n, [n + 1, n - 1, A / 2 | 0], `Số góc = n(n − 1) : 2 = ${A} ⇒ n(n − 1) = ${2 * A} = ${n}·${n - 1} ⇒ n = ${n}.`, near(n, 4));
+    },
+    () => {
+      const n = R(4, 12);
+      const ans = (n * (n - 1) * (n - 2)) / 6;
+      return build(`Cho ${n} điểm, không có 3 điểm nào thẳng hàng. Có bao nhiêu tam giác có 3 đỉnh là 3 trong ${n} điểm đó?`, ans, [(n * (n - 1)) / 2, n * (n - 1) * (n - 2), ans + n, ans - 1], `Chọn đỉnh thứ nhất: ${n} cách, thứ hai: ${n - 1}, thứ ba: ${n - 2}; mỗi tam giác bị đếm 6 lần ⇒ ${n}·${n - 1}·${n - 2} : 6 = ${ans}.`, near(ans, 10));
+    },
+  ],
+
+  // ---------- Thống kê & Xác suất ----------
+  statistics: [
+    () => {
+      const n = pick([20, 40, 50]), k = R(3, n - 3), N = pick([200, 400, 500, 1000]);
+      const ans = (N * k) / n;
+      if (!Number.isInteger(ans)) return ADV.statistics[1]();
+      return build(`Gieo một con xúc xắc ${n} lần thì có ${k} lần ra mặt 6 chấm. Dựa vào xác suất thực nghiệm, nếu gieo ${N} lần thì dự đoán có khoảng bao nhiêu lần ra mặt 6 chấm?`, ans, [N / 6 | 0, k * (N / n) + k, N - ans, k * 10], `Xác suất thực nghiệm: ${frS(k, n)}. Dự đoán: ${N} · ${frS(k, n)} = ${ans} lần.`, near(ans, 15));
+    },
+    () => {
+      const s = R(2, 12);
+      let cnt = 0; const pairs = [];
+      for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b === s) { cnt++; pairs.push(`(${a};${b})`); }
+      return build(`Gieo đồng thời hai con xúc xắc (một xanh, một đỏ). Có bao nhiêu kết quả có tổng số chấm bằng ${s}?`, cnt, [cnt + 1, cnt - 1 || 7, 36, Math.ceil(cnt / 2)], `Các kết quả (xanh; đỏ): ${pairs.join(', ')} ⇒ ${cnt} kết quả.`, () => R(0, 8));
+    },
+    () => {
+      const q = pick([
+        ['Tung đồng thời hai đồng xu. Có bao nhiêu kết quả có thể xảy ra?', '4', ['2', '3', '6'], 'SS, SN, NS, NN ⇒ 4 kết quả.'],
+        ['Gieo đồng thời hai con xúc xắc. Có bao nhiêu kết quả có thể xảy ra?', '36', ['12', '6', '21'], 'Mỗi con có 6 kết quả ⇒ 6 · 6 = 36.'],
+        ['Tung đồng xu 3 lần liên tiếp. Có bao nhiêu kết quả có thể xảy ra?', '8', ['3', '6', '9'], 'Mỗi lần 2 khả năng ⇒ 2·2·2 = 8.'],
+        ['Tung hai đồng xu. Có bao nhiêu kết quả có đúng một mặt ngửa?', '2', ['1', '3', '4'], 'SN và NS ⇒ 2 kết quả.'],
+        ['Gieo hai xúc xắc. Có bao nhiêu kết quả hai mặt có số chấm bằng nhau?', '6', ['1', '12', '36'], '(1;1), (2;2), …, (6;6) ⇒ 6 kết quả.'],
+      ]);
+      return build(q[0], q[1], q[2], q[3]);
+    },
+    () => {
+      const N = R(15, 60), k = pick([2, 3, 4, 5]);
+      const ans = Math.floor(N / k);
+      return build(`Một hộp có ${N} thẻ ghi các số 1, 2, 3, …, ${N}. Rút ngẫu nhiên một thẻ. Có bao nhiêu kết quả làm cho sự kiện "số trên thẻ chia hết cho ${k}" xảy ra?`, ans, [ans + 1, N - ans, ans - 1, Math.ceil(N / k) + 1], `Các bội của ${k} từ 1 đến ${N}: ${k}, ${2 * k}, …, ${ans * k} ⇒ ${ans} kết quả.`, near(ans, 4));
+    },
+    () => {
+      const names = ['Hải Âu', 'Cá Mập', 'Rồng Biển', 'Sao Mai'];
+      const vals = names.map(() => R(8, 60)); const miss = R(0, 3);
+      const total = vals.reduce((a, b) => a + b, 0);
+      const tbl = table(['Tàu', 'Số cá'], names.map((n, i) => [n, i === miss ? '?' : vals[i]]));
+      return build(`Bốn tàu bắt được tổng cộng ${total} con cá:${tbl}Số cá của tàu ${names[miss]} là:`, vals[miss], [vals[miss] + 5, vals[miss] - 3, total - vals[(miss + 1) % 4]], `${total} − (${vals.filter((_, i) => i !== miss).join(' + ')}) = ${vals[miss]}.`, near(vals[miss], 8));
+    },
+    () => {
+      const k = pick([2, 4, 6, 10, 20]), m = R(2, 6);
+      const ans = m * k + k / 2;
+      return build(`Trong biểu đồ tranh, mỗi biểu tượng ⚓ ứng với ${k} chuyến tàu. Hàng tháng Ba có ${'⚓'.repeat(m)} và <b>nửa</b> biểu tượng ⚓. Tháng Ba có bao nhiêu chuyến tàu?`, ans, [m * k, (m + 1) * k, m + 0.5, ans + k], `${m} biểu tượng = ${m * k} chuyến, nửa biểu tượng = ${k / 2} chuyến ⇒ ${ans} chuyến.`, near(ans, 6));
+    },
+    () => {
+      const n1 = pick([20, 25, 40, 50]), k1 = R(2, n1 - 2), n2 = pick([20, 25, 40, 50]), k2 = R(2, n2 - 2);
+      if (k1 * n2 === k2 * n1) return ADV.statistics[3]();
+      const better = k1 / n1 > k2 / n2 ? 'Lớp 6A' : 'Lớp 6B';
+      return build(`Lớp 6A tung đồng xu ${n1} lần được ${k1} lần ngửa; lớp 6B tung ${n2} lần được ${k2} lần ngửa. Lớp nào có xác suất thực nghiệm ra mặt ngửa lớn hơn?`, better, ['Lớp 6A', 'Lớp 6B', 'Bằng nhau', 'Không so sánh được'], `6A: ${frS(k1, n1)} = ${dec(k1 / n1, 3)}; 6B: ${frS(k2, n2)} = ${dec(k2 / n2, 3)} ⇒ ${better}.`);
+    },
+  ],
+};
+
+// difficulty: 1 = quái thường, 2 = boss, 3 = thử thách nâng cao
 function generateQuestion(topicKey, difficulty = 1) {
   const keys = topicKey === 'mixed' ? Object.keys(TOPICS) : [topicKey];
   const k = pick(keys);
   for (let i = 0; i < 10; i++) {
     try {
-      const q = pick(TOPICS[k].gens)(difficulty);
+      const gens = difficulty >= 3 ? ADV[k] : TOPICS[k].gens;
+      const q = pick(gens)(difficulty);
       if (q && q.answer >= 0 && q.choices.length === 4) return { ...q, topic: k };
     } catch (e) { console.warn(e); }
   }
   return { ...build('2 + 2 = ?', 4, [3, 5, 22], '2 + 2 = 4'), topic: k };
 }
 
-if (typeof module !== 'undefined') module.exports = { generateQuestion, TOPICS };
+if (typeof module !== 'undefined') module.exports = { generateQuestion, TOPICS, ADV };

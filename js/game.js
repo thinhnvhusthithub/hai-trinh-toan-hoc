@@ -127,7 +127,7 @@
     const bosses = S.progress.filter((p) => p.boss).length;
     const acc = S.totalAnswered ? Math.round(100 * S.totalCorrect / S.totalAnswered) : 0;
     openModal(`<h2>📊 Thành tích của ${escapeHtml(S.name)}</h2>
-      <p>⭐ Cấp độ: <b>${S.lvl}</b> · 👑 Boss đã hạ: <b>${bosses}/${ISLANDS.length}</b> · ✅ Đúng: <b>${S.totalCorrect}/${S.totalAnswered}</b> câu (${acc}%)</p>
+      <p>⭐ Cấp độ: <b>${S.lvl}</b> · 👑 Boss đã hạ: <b>${bosses}/${ISLANDS.length}</b> · 🏅 Huy hiệu Bồi dưỡng: <b>${S.progress.filter((p) => p.elite).length}/${ISLANDS.length}</b> · ✅ Đúng: <b>${S.totalCorrect}/${S.totalAnswered}</b> câu (${acc}%)</p>
       <h4>Độ chính xác theo chủ đề</h4>${rows}
       <p class="muted">💡 Chủ đề nào thấp, hãy mở 📘 Sổ tay để ôn lại rồi quay lại đánh quái!</p>
       <hr style="border-color:#fff2"/><button class="btn small danger" id="btn-reset">🗑️ Xóa dữ liệu & chơi lại từ đầu</button>`);
@@ -142,7 +142,8 @@
     const tabs = ISLANDS.map((i) => islandUnlocked(i.id)
       ? `<button class="btn small ${i.id === cur ? '' : 'ghost'}" data-tab="${i.id}">${i.emoji} ${i.name}</button>`
       : `<button class="btn small ghost" disabled>🔒 ???</button>`).join('');
-    openModal(`<h2>📘 Sổ tay kiến thức</h2><div class="book-tabs">${tabs}</div><div>${ISLANDS[cur].theory}</div>`);
+    const adv = S.progress[cur].boss ? `<div class="adv-theory">${ISLANDS[cur].advTheory}</div>` : '<p class="muted">🔒 Hạ Boss của đảo này để mở phần <b>⭐ Nâng cao</b>.</p>';
+    openModal(`<h2>📘 Sổ tay kiến thức</h2><div class="book-tabs">${tabs}</div><div>${ISLANDS[cur].theory}</div>${adv}`);
     $('#modal-body').querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => openBook(+b.dataset.tab)));
   }
 
@@ -371,11 +372,18 @@
         <div class="em">${is.boss.emoji}</div><div class="nm">BOSS: ${is.boss.name}</div>
         <div class="st">❤️ ${is.boss.hp} · ⚔️ ${is.boss.atk} · Câu hỏi khó hơn</div>
         <div class="st">${allMobs ? '⚔️ Sẵn sàng thách đấu!' : '🔒 Hạ cả 3 quái trên đảo để triệu hồi Boss'}</div>
+      </div>
+      <div class="enemy-card elite ${p.boss ? '' : 'locked'}" data-enemy="elite">
+        ${p.elite ? '<span class="done">🏅</span>' : ''}
+        <div class="em">${is.elite.emoji}</div><div class="nm">⭐ THỬ THÁCH NÂNG CAO: ${is.elite.name}</div>
+        <div class="st">❤️ ${is.elite.hp} · ⚔️ ${is.elite.atk} · Toán bồi dưỡng học sinh giỏi · 50 giây/câu · Thưởng x5</div>
+        <div class="st">${p.boss ? (p.elite ? '🏅 Đã nhận Huy hiệu Bồi dưỡng — thách đấu lại để luyện thêm!' : '🏅 Chiến thắng để nhận Huy hiệu Bồi dưỡng của đảo!') : '🔒 Hạ Boss của đảo để mở Thử thách nâng cao'}</div>
       </div>`;
     $('#isl-enemies').innerHTML = cards;
     $('#isl-enemies').querySelectorAll('.enemy-card').forEach((c) => (c.onclick = () => {
       const k = c.dataset.enemy;
       if (k === 'boss' && !allMobs) return toast('🔒 Hãy hạ cả 3 quái trước!');
+      if (k === 'elite' && !p.boss) return toast('🔒 Hãy hạ Boss của đảo trước!');
       startBattle(id, k);
     }));
     show('#screen-island');
@@ -390,15 +398,15 @@
 
   function startBattle(islandId, key) {
     const is = ISLANDS[islandId];
-    const isBoss = key === 'boss';
-    const e = isBoss ? is.boss : is.enemies[+key];
+    const isBoss = key === 'boss', isElite = key === 'elite';
+    const e = isBoss ? is.boss : isElite ? is.elite : is.enemies[+key];
     battle = {
-      islandId, key, isBoss, enemy: e, ehp: e.hp, emax: e.hp, php: maxHp(), pmax: maxHp(),
+      islandId, key, isBoss, isElite, enemy: e, ehp: e.hp, emax: e.hp, php: maxHp(), pmax: maxHp(),
       combo: 0, charge: 0, frozen: 0, powerNext: false, q: null, locked: false, waiting: false,
-      correct: 0, total: 0, diff: isBoss ? 2 : 1,
+      correct: 0, total: 0, diff: isElite ? 3 : isBoss ? 2 : 1,
     };
     $('#b-pname').textContent = `${S.name} (Lv ${S.lvl})`;
-    $('#b-ename').textContent = (isBoss ? '👑 ' : '') + e.name;
+    $('#b-ename').textContent = (isBoss ? '👑 ' : isElite ? '⭐ ' : '') + e.name;
     $('#b-esprite').textContent = e.emoji;
     $('#b-esprite').classList.remove('frozen');
     const f = fruit();
@@ -406,7 +414,7 @@
     $('#b-aura').style.background = f ? f.color : 'transparent';
     $('#btn-skill').classList.toggle('hidden', !f);
     if (f) $('#btn-skill').innerHTML = `${f.emoji} Kỹ năng <span id="skill-charge">0/3</span>`;
-    $('#b-topic').textContent = `${is.emoji} ${TOPICS[is.topic]?.name || 'Tổng ôn'}`;
+    $('#b-topic').textContent = `${isElite ? '⭐ Nâng cao · ' : ''}${is.emoji} ${TOPICS[is.topic]?.name || 'Tổng ôn'}`;
     show('#screen-battle');
     renderBars();
     nextQuestion();
@@ -432,8 +440,8 @@
     const is = ISLANDS[b.islandId];
     b.q = generateQuestion(is.topic, b.diff);
     b.locked = false; b.waiting = false; b.start = performance.now();
-    b.timeLimit = 25 + (S.equipped === 'ice' ? 10 : 0) + (b.isBoss ? 0 : 5);
-    if (is.topic === 'mixed') $('#b-topic').textContent = `🏯 ${TOPICS[b.q.topic].name}`;
+    b.timeLimit = (b.isElite ? 50 : 25 + (b.isBoss ? 0 : 5)) + (S.equipped === 'ice' ? 10 : 0);
+    if (is.topic === 'mixed') $('#b-topic').textContent = `${b.isElite ? '⭐ Nâng cao · ' : ''}🏯 ${TOPICS[b.q.topic].name}`;
     $('#b-question').innerHTML = b.q.q;
     $('#b-choices').innerHTML = b.q.choices.map((c, i) => `<button class="choice" data-c="${i}"><span class="key">${i + 1}</span>${c}</button>`).join('');
     $('#b-choices').querySelectorAll('.choice').forEach((btn) => (btn.onclick = () => answer(+btn.dataset.c)));
@@ -582,21 +590,24 @@
     let html;
     if (win) {
       sfx.win();
-      const firstBoss = b.isBoss && !p.boss;
-      let xp = Math.round((14 + b.islandId * 14) * (b.isBoss ? 4 : 1));
-      let coins = Math.round((12 + b.islandId * 10) * (b.isBoss ? 4 : 1));
+      const firstBoss = b.isBoss && !p.boss, firstElite = b.isElite && !p.elite;
+      const mult = b.isElite ? 5 : b.isBoss ? 4 : 1;
+      let xp = Math.round((14 + b.islandId * 14) * mult);
+      let coins = Math.round((12 + b.islandId * 10) * mult);
       if (acc === 100) { xp = Math.round(xp * 1.5); coins = Math.round(coins * 1.5); }
-      if (b.isBoss) p.boss = true; else p.mobs[+b.key] = true;
+      if (b.isElite) p.elite = true; else if (b.isBoss) p.boss = true; else p.mobs[+b.key] = true;
       const lvBefore = S.lvl;
       gainXp(xp); S.coins += coins;
       let extra = '';
       // rơi trái năng lực
       const notOwned = Object.keys(FRUITS).filter((k) => !S.fruits.includes(k));
-      if (notOwned.length && (firstBoss ? Math.random() < 0.5 : Math.random() < (b.isBoss ? 0.15 : 0.03))) {
+      if (notOwned.length && (firstElite ? Math.random() < 0.7 : firstBoss ? Math.random() < 0.5 : Math.random() < (b.isElite ? 0.2 : b.isBoss ? 0.15 : 0.03))) {
         const k = notOwned.sort((a, c) => FRUITS[a].price - FRUITS[c].price)[Math.floor(Math.random() * Math.min(3, notOwned.length))];
         S.fruits.push(k);
         extra += `<div>🍀 Kẻ địch đánh rơi <b>${FRUITS[k].emoji} ${FRUITS[k].name}</b>! (vào Cửa hàng để ăn)</div>`;
       }
+      if (firstBoss) extra += `<div>⭐ Đã mở <b>Thử thách nâng cao</b> trên ${ISLANDS[b.islandId].name} và phần Nâng cao trong 📘 Sổ tay!</div>`;
+      if (firstElite) extra += `<div>🏅 Nhận <b>Huy hiệu Bồi dưỡng</b> ${ISLANDS[b.islandId].emoji} (${S.progress.filter((x) => x.elite).length}/${ISLANDS.length})!</div>`;
       if (firstBoss && b.islandId + 1 < ISLANDS.length) extra += `<div>🗺️ Đã mở khóa <b>${ISLANDS[b.islandId + 1].emoji} ${ISLANDS[b.islandId + 1].name}</b>!</div>`;
       if (firstBoss && b.islandId === ISLANDS.length - 1) extra += `<div>🏆 <b>CHÚC MỪNG! Bạn đã trở thành Vua Hải Tặc Toán Học!</b></div>`;
       if (S.lvl > lvBefore) extra += `<div>⭐ Lên cấp <b>${S.lvl}</b>!</div>`;
