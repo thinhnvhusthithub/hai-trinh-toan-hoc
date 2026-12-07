@@ -4,7 +4,7 @@ Game phiêu lưu hải tặc trên trình duyệt giúp học sinh **vừa học
 Lái thuyền khám phá 9 hòn đảo, ăn **Trái Năng Lực**, hạ quái và boss. Vũ khí duy nhất của bạn là **kiến thức Toán**!
 
 ## 🎮 Chơi ngay
-- Online (GitHub Pages): `https://<tên-tài-khoản>.github.io/hai-trinh-toan-hoc/`
+- Online (GitHub Pages): https://thinhnvhusthithub.github.io/hai-trinh-toan-hoc/ (sau khi bật GitHub Pages)
 - Hoặc tải về và mở file `index.html` bằng trình duyệt (không cần cài đặt gì).
 
 ## 🗺️ Các hòn đảo – chương Toán 6
