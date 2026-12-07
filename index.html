@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hải Trình Toán Học – Vừa học Toán 6 vừa chơi</title>
+  <meta name="description" content="Game phiêu lưu hải tặc: săn trái năng lực, đánh boss trên các hòn đảo bằng kiến thức Toán lớp 6." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- MÀN HÌNH BẮT ĐẦU -->
+  <section id="screen-start" class="screen active">
+    <div class="start-box">
+      <div class="logo">⚓🍎🏴‍☠️</div>
+      <h1>HẢI TRÌNH TOÁN HỌC</h1>
+      <p class="sub">Ra khơi, săn <b>Trái Năng Lực</b>, hạ gục boss trên 9 hòn đảo<br/>— vũ khí duy nhất của bạn là <b>Toán lớp 6</b>!</p>
+      <input id="player-name" maxlength="16" placeholder="Nhập tên hải tặc của bạn" />
+      <div class="start-buttons">
+        <button id="btn-new" class="btn big">⚔️ Chơi mới</button>
+        <button id="btn-continue" class="btn big alt hidden">▶️ Chơi tiếp</button>
+      </div>
+      <details class="howto">
+        <summary>📖 Cách chơi</summary>
+        <ul>
+          <li>Lái thuyền bằng <kbd>W A S D</kbd> / phím mũi tên, hoặc <b>chạm/nhấp</b> vào biển.</li>
+          <li>Đến gần đảo và nhấn <kbd>Enter</kbd> (hoặc nút <b>Lên đảo</b>).</li>
+          <li>Mỗi đảo là một chương Toán 6. Trả lời đúng để <b>tấn công</b>, sai thì bị <b>đánh trả</b>.</li>
+          <li>Trả lời đúng liên tiếp tăng <b>Combo</b>; đúng 3 câu để nạp <b>Kỹ năng trái</b>.</li>
+          <li>Hạ 3 quái để gặp <b>Boss</b>. Hạ Boss để mở đảo tiếp theo.</li>
+          <li>Dùng vàng mua <b>Trái Năng Lực</b> ở cửa hàng để mạnh hơn. Vớt <b>rương báu</b> 🎁 trên biển!</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH CHÍNH (BIỂN) -->
+  <section id="screen-world" class="screen">
+    <header class="hud">
+      <div class="hud-left">
+        <span id="hud-name" class="pill">🏴‍☠️ </span>
+        <span class="pill">Lv <b id="hud-lvl">1</b></span>
+        <div class="xpbar" title="Kinh nghiệm"><div id="hud-xp"></div><span id="hud-xp-text"></span></div>
+        <span class="pill gold">💰 <b id="hud-coins">0</b></span>
+        <span class="pill" id="hud-fruit">🍎 Chưa có trái</span>
+      </div>
+      <div class="hud-right">
+        <button class="btn small" data-open="shop">🛒 Cửa hàng trái</button>
+        <button class="btn small" data-open="book">📘 Sổ tay</button>
+        <button class="btn small" data-open="stats">📊 Thành tích</button>
+        <button class="btn small ghost" id="btn-sound" title="Âm thanh">🔊</button>
+      </div>
+    </header>
+    <div class="world-wrap">
+      <canvas id="sea"></canvas>
+      <div id="dock" class="dock hidden"></div>
+      <div class="hint">⌨️ WASD / mũi tên để lái thuyền · 👆 chạm vào biển để đi tới</div>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH ĐẢO -->
+  <section id="screen-island" class="screen">
+    <div class="island-box">
+      <div class="island-head">
+        <div>
+          <h2 id="isl-title"></h2>
+          <div id="isl-topic" class="muted"></div>
+        </div>
+        <div class="row">
+          <button class="btn small" id="btn-theory">📘 Ôn lý thuyết</button>
+          <button class="btn small ghost" id="btn-leave">⛵ Rời đảo</button>
+        </div>
+      </div>
+      <div id="isl-enemies" class="enemy-grid"></div>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH CHIẾN ĐẤU -->
+  <section id="screen-battle" class="screen">
+    <div class="arena">
+      <div class="fighter player">
+        <div class="f-name" id="b-pname"></div>
+        <div class="hpbar"><div id="b-php"></div><span id="b-php-text"></span></div>
+        <div class="f-sprite" id="b-psprite">🧑‍✈️</div>
+        <div class="aura" id="b-aura"></div>
+      </div>
+      <div class="vs">
+        <div id="b-timer" class="timer">20</div>
+        <div id="b-combo" class="combo"></div>
+      </div>
+      <div class="fighter enemy">
+        <div class="f-name" id="b-ename"></div>
+        <div class="hpbar enemy-hp"><div id="b-ehp"></div><span id="b-ehp-text"></span></div>
+        <div class="f-sprite" id="b-esprite"></div>
+        <div class="status" id="b-estatus"></div>
+      </div>
+      <div id="float-layer"></div>
+    </div>
+
+    <div class="question-panel">
+      <div class="q-top">
+        <span id="b-topic" class="tag"></span>
+        <div class="row">
+          <button id="btn-skill" class="btn small skill" disabled>✨ Kỹ năng <span id="skill-charge">0/3</span></button>
+          <button id="btn-flee" class="btn small ghost">🏃 Bỏ chạy</button>
+        </div>
+      </div>
+      <div id="b-question" class="question"></div>
+      <div id="b-choices" class="choices"></div>
+      <div id="b-feedback" class="feedback hidden"></div>
+    </div>
+  </section>
+
+  <!-- MODAL -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/questions.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
